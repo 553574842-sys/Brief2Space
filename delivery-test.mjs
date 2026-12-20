@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,readFileSync,writeFileSync,existsSync,mkdirSync,rmSync} from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import {deliver} from './delivery.mjs'
+import {schema,payloads} from './protocol.mjs'
+import {load} from './project.mjs'
+const tmp=mkdtempSync(path.join(os.tmpdir(),'brief2space-wire-'))
+const schemaFile=JSON.parse(readFileSync(new URL('protocol.json',import.meta.url),'utf8'))
+for(const op of Object.keys(payloads))assert.deepEqual(schema(op),schemaFile[op])
+const root=path.join(tmp,'project')
+const run=(op,args)=>deliver(op,args,root)
+const first={name:'教室',n:1,a:100,zone:'教学',line:3}
+const second={name:'库房',n:1,a:8,zone:'教学',line:4}
+const pending={name:'机房',n:1,a:null,scope:'pending',line:5}
+const data={basis:'net',k:.8,rooms:[first],brief:'总建筑面积控制在750m\n2内（按轴线计算，上下浮动不超过5%）\n教室100㎡\n库房8㎡\n机房待定'}
+const submit=(requestId,data)=>deliver('build',{requestId,data},['noarea','unknown','number','bad-number','pair'].includes(requestId)?path.join(tmp,requestId):root)
+const file=path.join(root,'project.json')
+assert.equal(submit('empty',{title:'空'}).committed,false)
+assert.ok(!existsSync(file))
+assert.equal(submit('noarea',{rooms:[{name:'遗漏',n:1}]}).error.field,'request.data.rooms[0].groupArea')
+assert.equal(submit('unknown',{...data,rooms:[{...first,amount:300}]}).error.code,'UNKNOWN')
+assert.equal(submit('number',{...data,rooms:[{...first,n:'2'}]}).data.rows[0].n,2)
+assert.equal(submit('bad-number',{...data,rooms:[{...first,n:'2或3'}]}).error.code,'FORMAT')
+assert.equal(submit('pair',{brief:'卫生间12㎡，男女各一间',rooms:[{name:'卫生间',a:12,n:1,line:1}]}).error.code,'MISMATCH')
+const a=run('build',Object.freeze({requestId:'v1',data:Object.freeze(structuredClone(data))}))
+assert.equal(a.committed,true,JSON.stringify(a.error))
+assert.equal(load(root).control.ceiling,750)
+const projectId=a.projectId
+assert.equal(submit('v1',data).status,'replayed')
+assert.equal(submit('v1',{...data,title:'other'}).error.code,'ID_REUSED')
+const complete={...data,rooms:[first,second,pending]}
+assert.equal(submit('more',complete).error.code,'VERSION')
+assert.equal(run('receipt',{data:{source:'more'}}).data.request.data.rooms[1].a,8)
+const retry={projectId,version:1,requestId:'v2',data:{source:'more'}}
+const b=run('resume',retry)
+assert.equal(b.committed,true,JSON.stringify(b.error))
+assert.equal(b.data.used,108)
+assert.equal(b.data.matched,3)
+assert.equal(b.data.pending,1)
+assert.equal(run('resume',retry).status,'replayed')
+assert.equal(run('receipt',{data:{source:'more'}}).data.version,2)
+assert.equal(submit('more',complete).status,'replayed')
+const change=(requestId,version,ops,extra={})=>run('modify',{requestId,projectId,version,data:{ops,...extra}})
+const old=readFileSync(file,'utf8')
+assert.equal(change('stale',1,[{id:'T1',a:70}]).error.code,'VERSION')
+assert.equal(change('mixed',2,[{k:.7,basis:'net'}]).error.code,'FORMAT')
+assert.equal(change('rollback',2,[{id:'T1',a:40},{id:'T100',a:50}]).ok,false)
+assert.equal(change('preview',2,[{id:'T1',a:90}],{preview:true}).status,'preview')
+assert.equal(readFileSync(file,'utf8'),old)
+const c=change('combined',2,[{id:'T2',a:16,n:2,note:'两间共16'},{id:'T3',a:40,scope:'net',note:'补录'},{id:'T1',lock:{area:true}}])
+assert.equal(c.data?.used,156,JSON.stringify(c.error))
+assert.equal(load(root).rooms[1].note,'两间共16')
+assert.equal(load(root).rooms[2].note,'补录')
+assert.equal(change('locked',3,[{id:'T1',a:90}]).ok,false)
+assert.equal(run('build',{projectId,version:3,requestId:'overwrite',data:{...data,rooms:[{...first,a:90}]}}).error.code,'CONFLICT')
+assert.equal(run('validate').ok,true)
+assert.equal(run('history',{requestId:'undo',projectId,version:3,data:{restore:1}}).data.used,100)
+assert.equal(run('receipt',{data:{source:'v2'}}).data.used,108)
+assert.equal(run('open').version,4)
+writeFileSync(path.join(root,'rooms.csv'),'broken')
+assert.equal(run('validate').status,'inconsistent')
+const alt=path.join(tmp,'legacy')
+assert.equal(deliver('build',{project:JSON.stringify(data)},alt).committed,true)
+assert.equal(deliver('build',{project:'{'},alt).committed,false)
+const guardRoot=path.join(tmp,'retry')
+const submitGuard=(requestId,rooms,extra={})=>deliver('build',{requestId,data:{brief:data.brief,rooms,...extra}},guardRoot)
+const row={name:'书库',n:1,a:30}
+assert.equal(submitGuard('g1',[row,{...second,n:0}]).committed,false)
+assert.equal(submitGuard('g2',[row]).error.code,'MISSING_PRIOR')
+assert.equal(submitGuard('g3',[row,second]).data.used,38)
+const zoneRoot=path.join(tmp,'zone')
+const z=deliver('build',{requestId:'zone',data:{...data,groups:[{name:'教学（使用面积分项小计）',target:100}]}},zoneRoot)
+assert.equal(z.data.adjusted[0].saved,'教学')
+assert.equal(deliver('validate',{},zoneRoot).data.budget.reserve,0)
+const editZone=deliver('modify',{requestId:'rename',projectId:z.projectId,version:1,data:{ops:[{group:'教学',rename:'教学区'}]}},zoneRoot)
+assert.equal(editZone.ok,true)
+assert.equal(load(zoneRoot).rooms[0].zone,'教学区')
+const idsRoot=path.join(tmp,'refs')
+const ids=deliver('build',{requestId:'项目.1',data:{rooms:[
+ {id:'R1',name:'卧室',n:1,a:18},{id:'R2',name:'附卫',n:1,a:null,scope:'included',parent:'R1'}
+]}},idsRoot)
+assert.equal(ids.data.rows[1].inputId,'R2')
+assert.equal(ids.data.rows[1].parent,'卧室')
+const more=deliver('open',{},idsRoot)
+const echo=deliver('build',{requestId:'项目.2',projectId:ids.projectId,version:1,data:{rooms:more.data.rooms}},idsRoot)
+assert.equal(echo.data?.matched,2,JSON.stringify(echo.error))
+const broken=path.join(tmp,'broken')
+mkdirSync(path.join(broken,'history','1.json'),{recursive:true})
+assert.equal(deliver('build',{requestId:'io',data},broken).committed,false)
+assert.ok(!existsSync(path.join(broken,'project.json')))
+assert.ok(!existsSync(path.join(broken,'index.html')))
+rmSync(tmp,{recursive:true,force:true})
+console.log('传输协议、版本冲突恢复、重复请求、组合修改、锁定与写入失败回滚通过')
+

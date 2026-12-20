@@ -1,0 +1,9 @@
+node_modules/
+references/
+.env*
+*.log
+*.tgz
+__pycache__/
+Brief2Space/
+Brief2Space-KB/
+/desktop/*/

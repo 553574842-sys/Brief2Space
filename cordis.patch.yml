@@ -1,0 +1,3 @@
+- insert:
+    - id: brief2space
+      name: dsh-plugin-brief2space

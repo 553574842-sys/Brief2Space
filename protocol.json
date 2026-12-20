@@ -1,0 +1,2258 @@
+{
+  "needs": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "needs"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "direct",
+                    "via",
+                    "apart",
+                    "none",
+                    "pending"
+                  ]
+                },
+                "why": {
+                  "type": "string"
+                },
+                "actor": {
+                  "type": "string"
+                },
+                "activity": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "actor",
+                "activity",
+                "ids",
+                "mode",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data",
+      "projectId",
+      "version"
+    ],
+    "additionalProperties": false
+  },
+  "network": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "network"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "ids",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emphasis": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "detail"
+                  ],
+                  "description": "primary 只给决定空间组织的少数主联系；一般服务、间接或条件性联系用 detail，完整图都保留"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "主图按实际空间依赖选择密切、一般、分离。密切需原文靠近要求或有房间端点和距离代价的直接依赖。"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "密切的具体跨组房间编号，恰好两个 T 编号"
+                },
+                "dependency": {
+                  "type": "string",
+                  "description": "密切依据用 原文、专用接口 或 持续交接"
+                },
+                "distanceCost": {
+                  "type": "string",
+                  "description": "仅密切需要。拉开距离会妨碍谁执行哪项具体操作"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "type",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "组团主图唯一连线输入，from/to 用组团全名。仅列有空间依据的无向关系，空白不连。"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emphasis": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "detail"
+                  ],
+                  "description": "primary 只给决定空间组织的少数主联系；一般服务、间接或条件性联系用 detail，完整图都保留"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "type",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clusters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "support",
+                    "distributed",
+                    "independent",
+                    "pending"
+                  ]
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "basis": {
+                  "type": "string",
+                  "description": "该组为何需要独立组织，简述共同使用者或外部接口"
+                }
+              },
+              "required": [
+                "name",
+                "ids"
+              ],
+              "additionalProperties": false
+            },
+            "description": "同一层级的功能分区。review 可选，仅重分时连同完整 ties 一起提交全量 clusters"
+          }
+        },
+        "required": [
+          "clusters",
+          "ties",
+          "links"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data",
+      "projectId",
+      "version"
+    ],
+    "additionalProperties": false
+  },
+  "review": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "review"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "ids",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emphasis": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "detail"
+                  ],
+                  "description": "primary 只给决定空间组织的少数主联系；一般服务、间接或条件性联系用 detail，完整图都保留"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "主图按实际空间依赖选择密切、一般、分离。密切需原文靠近要求或有房间端点和距离代价的直接依赖。"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "密切的具体跨组房间编号，恰好两个 T 编号"
+                },
+                "dependency": {
+                  "type": "string",
+                  "description": "密切依据用 原文、专用接口 或 持续交接"
+                },
+                "distanceCost": {
+                  "type": "string",
+                  "description": "仅密切需要。拉开距离会妨碍谁执行哪项具体操作"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "type",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "组团主图唯一连线输入，from/to 用组团全名。仅列有空间依据的无向关系，空白不连。"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emphasis": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "detail"
+                  ],
+                  "description": "primary 只给决定空间组织的少数主联系；一般服务、间接或条件性联系用 detail，完整图都保留"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "type",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "connect",
+                    "merge",
+                    "distribute",
+                    "keep",
+                    "defer"
+                  ]
+                },
+                "target": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "group",
+                "action",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clusters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "support",
+                    "distributed",
+                    "independent",
+                    "pending"
+                  ]
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "basis": {
+                  "type": "string",
+                  "description": "该组为何需要独立组织，简述共同使用者或外部接口"
+                }
+              },
+              "required": [
+                "name",
+                "ids"
+              ],
+              "additionalProperties": false
+            },
+            "description": "同一层级的功能分区。review 可选，仅重分时连同完整 ties 一起提交全量 clusters"
+          },
+          "addNeeds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "direct",
+                    "via",
+                    "apart",
+                    "none",
+                    "pending"
+                  ]
+                },
+                "why": {
+                  "type": "string"
+                },
+                "actor": {
+                  "type": "string"
+                },
+                "activity": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "actor",
+                "activity",
+                "ids",
+                "mode",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "remap": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "direct",
+                    "via",
+                    "apart",
+                    "none",
+                    "pending"
+                  ]
+                },
+                "why": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "ids",
+                "mode",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sourceReview": {
+            "type": "string"
+          },
+          "defer": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "local": {
+            "type": "boolean"
+          },
+          "removeTies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "independent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data",
+      "projectId",
+      "version"
+    ],
+    "additionalProperties": false
+  },
+  "requirements": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "requirements"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "空间",
+                    "设施",
+                    "功能",
+                    "兼用",
+                    "关系",
+                    "复核",
+                    "说明",
+                    "条件"
+                  ]
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "内部",
+                    "外部",
+                    "未指定"
+                  ]
+                },
+                "force": {
+                  "type": "string",
+                  "enum": [
+                    "明确",
+                    "可选",
+                    "待核"
+                  ]
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "邻近",
+                    "分离"
+                  ]
+                }
+              },
+              "required": [
+                "line",
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "parse": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "parse"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "build": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "build"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "空间",
+                    "设施",
+                    "功能",
+                    "兼用",
+                    "关系",
+                    "复核",
+                    "说明",
+                    "条件"
+                  ]
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "内部",
+                    "外部",
+                    "未指定"
+                  ]
+                },
+                "force": {
+                  "type": "string",
+                  "enum": [
+                    "明确",
+                    "可选",
+                    "待核"
+                  ]
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "邻近",
+                    "分离"
+                  ]
+                }
+              },
+              "required": [
+                "line",
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "planning": {
+            "type": "boolean"
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "low",
+              "mid",
+              "none"
+            ]
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "index",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "brief": {
+            "type": "string",
+            "description": "仅无 brief.txt 时传逐字原文，有源文件请省略。概述填 remarks"
+          },
+          "cap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "control": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "minimum": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maximum": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reference": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "toleranceArea": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "target",
+                  "range",
+                  "max",
+                  "min",
+                  "strictMax"
+                ]
+              },
+              "line": {
+                "type": "integer"
+              },
+              "low": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ceiling": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tolerance": {
+                "type": "number",
+                "description": "小数，5% 填 0.05"
+              },
+              "cap": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "tolerance": {
+            "type": "number"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "net",
+              "gross",
+              "unknown"
+            ]
+          },
+          "k": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "floors": {
+            "type": "integer"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "unitArea": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "单间面积㎡，同类同面积时填写"
+                },
+                "groupArea": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "该类整组合计㎡，未知填 null。已知单间可省略，由程序乘间数"
+                },
+                "building": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "原文楼栋，如 A座。竖向设施也需独立填写，未知留空"
+                },
+                "placement": {
+                  "type": "string",
+                  "enum": [
+                    "inside",
+                    "outside",
+                    "unspecified"
+                  ]
+                },
+                "relatedRoom": {
+                  "type": "string"
+                },
+                "necessity": {
+                  "type": "string",
+                  "enum": [
+                    "required",
+                    "optional",
+                    "suggested"
+                  ]
+                },
+                "nMin": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "nMax": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "k": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "kMin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "areaSource": {
+                  "type": "string",
+                  "enum": [
+                    "brief",
+                    "trial",
+                    "confirmed",
+                    "unknown"
+                  ]
+                },
+                "trialN": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "仅试算或占位的间数，实际 n 须为 null，不计入已分配"
+                },
+                "trialGroupArea": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "unitMin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "每一间的下限㎡"
+                },
+                "unitMax": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "每一间的上限㎡"
+                },
+                "groupMin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "整组下限㎡，仅给整组范围时填写"
+                },
+                "groupMax": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "整组上限㎡"
+                },
+                "rangeBasis": {
+                  "type": "string",
+                  "enum": [
+                    "unit",
+                    "group"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "description": "首次可省略，补交旧房间取 open 给出的 ID"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "zone": {
+                  "type": "string"
+                },
+                "n": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "实际间数，原文未定填 null，不用 1 占位。仅原文明确“男女各一间”才填2，仅名称男女不代表数量"
+                },
+                "a": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "旧版 groupArea 别名"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "net",
+                    "included",
+                    "outdoor",
+                    "gross",
+                    "pending"
+                  ]
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "旧版单间下限"
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "旧版单间上限"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "budgetId": {
+                  "type": "string"
+                },
+                "w": {
+                  "type": "number"
+                },
+                "floor": {
+                  "type": [
+                    "integer",
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "lock": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "boolean"
+                    },
+                    "dimensions": {
+                      "type": "boolean"
+                    },
+                    "floor": {
+                      "type": "boolean"
+                    },
+                    "area": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "target"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "area": {
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "area",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "description": "只接收已知的逐层建筑外轮廓实测值，未给时省略，不填房间合计"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                },
+                "flow": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "proposed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "entrances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "north",
+                    "south",
+                    "west",
+                    "east"
+                  ]
+                },
+                "flow": {
+                  "type": "string"
+                },
+                "avoid": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "target",
+                "flow"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "remarks": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rooms"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "open": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "open"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "validate": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "validate"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "modify": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "modify"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "clay",
+                    "cedar",
+                    "graphite",
+                    "delft",
+                    "wine",
+                    "ochre",
+                    "iris",
+                    "lichen",
+                    "night"
+                  ]
+                },
+                "unitArea": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "单间面积㎡，同类同面积时填写"
+                },
+                "groupArea": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "该类整组合计㎡，未知填 null。已知单间可省略，由程序乘间数"
+                },
+                "building": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "原文楼栋，如 A座。竖向设施也需独立填写，未知留空"
+                },
+                "placement": {
+                  "type": "string",
+                  "enum": [
+                    "inside",
+                    "outside",
+                    "unspecified"
+                  ]
+                },
+                "relatedRoom": {
+                  "type": "string"
+                },
+                "necessity": {
+                  "type": "string",
+                  "enum": [
+                    "required",
+                    "optional",
+                    "suggested"
+                  ]
+                },
+                "canvas": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string"
+                    },
+                    "clear": {
+                      "type": "boolean"
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "x",
+                          "y",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "scope"
+                  ],
+                  "additionalProperties": false
+                },
+                "nMin": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "nMax": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "kMin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "areaSource": {
+                  "type": "string",
+                  "enum": [
+                    "brief",
+                    "trial",
+                    "confirmed",
+                    "unknown"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "n": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "a": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": "number"
+                },
+                "floor": {
+                  "type": "integer"
+                },
+                "lock": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "boolean"
+                    },
+                    "dimensions": {
+                      "type": "boolean"
+                    },
+                    "floor": {
+                      "type": "boolean"
+                    },
+                    "area": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "allowOthers": {
+                  "type": "boolean"
+                },
+                "rename": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "net",
+                    "included",
+                    "outdoor",
+                    "gross",
+                    "pending"
+                  ]
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "k": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "net",
+                    "gross",
+                    "unknown"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "number"
+                },
+                "link": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "flow": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "ref": {
+                      "type": "string"
+                    },
+                    "proposed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "entrance": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "north",
+                        "south",
+                        "west",
+                        "east"
+                      ]
+                    },
+                    "flow": {
+                      "type": "string"
+                    },
+                    "avoid": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "target",
+                    "flow"
+                  ],
+                  "additionalProperties": false
+                },
+                "removeLink": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "measurements": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "area": {
+                        "type": "number"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "area",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "number",
+                  "description": "只改单间或指定各单间时使用"
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "composition": {
+                  "type": "string",
+                  "enum": [
+                    "radial",
+                    "axis",
+                    "cluster"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ops"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data",
+      "projectId",
+      "version"
+    ],
+    "additionalProperties": false
+  },
+  "history": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "history"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "restore": {
+            "type": "integer"
+          },
+          "compare": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "state": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "state"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "resume": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "resume"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "requestId",
+      "data",
+      "projectId",
+      "version"
+    ],
+    "additionalProperties": false
+  },
+  "receipt": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "receipt"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "evidence": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "evidence"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "buildingType": {
+            "type": "string"
+          },
+          "buildingCategory": {
+            "type": "string"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "lookup": {
+    "type": "object",
+    "properties": {
+      "protocol": {
+        "type": "string",
+        "enum": [
+          "brief2space/1"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "lookup"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "description": "写入唯一编号，原样重试用相同编号，内容变化须换编号"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}
